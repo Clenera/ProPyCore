@@ -107,6 +107,33 @@ class Roles(Base):
             return_request_obj=return_request_obj,
         )
 
+    def delete(
+        self, company_id, project_id, role_id_to_remove, return_request_obj=False
+    ):
+        """
+        Deletes a role from a project
+
+        Parameters
+        ----------
+        company_id : int
+            unique identifier for the company
+        project_id : int
+            unique identifier for the project
+        role_id_to_remove : int
+            unique identifier for the role to be removed
+        """
+        headers = {"Procore-Company-Id": f"{company_id}"}
+        params = {
+            "project_id": project_id,
+        }
+
+        return self.delete_request(
+            api_url=f"{self.endpoint}/project_roles/{role_id_to_remove}",
+            additional_headers=headers,
+            params=params,
+            return_request_obj=return_request_obj,
+        )
+
     def find(self, company_id, project_id, user_id):
         """
         Finds a person's role based on their identifier
