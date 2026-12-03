@@ -1,6 +1,7 @@
 from ..base import Base
 from ...exceptions import NotFoundItemError
 
+
 class Roles(Base):
     """Access role information on a Company and Project Level"""
 
@@ -23,18 +24,16 @@ class Roles(Base):
         roles : list of dict
             list where each value is a dict with a role's information
         """
-        headers = {
-            "Procore-Company-Id": f"{company_id}"
-        }
+        headers = {"Procore-Company-Id": f"{company_id}"}
 
         roles = self.get_request(
             api_url=f"{self.endpoint}/companies/{company_id}/roles",
             additional_headers=headers,
-            params={}
+            params={},
         )
 
         return roles
-    
+
     def get(self, company_id, project_id, page=1, per_page=100):
         """
         Gets all the available roles on a project
@@ -59,20 +58,14 @@ class Roles(Base):
         n_roles = 1
         page = 1
         while n_roles > 0:
-            params = {
-                "page": page,
-                "per_page": per_page,
-                "project_id": project_id
-            }
+            params = {"page": page, "per_page": per_page, "project_id": project_id}
 
-            headers = {
-                "Procore-Company-Id": f"{company_id}"
-            }
+            headers = {"Procore-Company-Id": f"{company_id}"}
 
             roles_per_page = self.get_request(
                 api_url=f"{self.endpoint}/project_roles",
                 additional_headers=headers,
-                params=params
+                params=params,
             )
             n_roles = len(roles_per_page)
 
@@ -80,7 +73,40 @@ class Roles(Base):
             page += 1
 
         return roles
-    
+
+    def create(self, company_id, project_id, user_id, role, return_request_obj=False):
+        """
+        Gets all the available roles on a project
+
+        Parameters
+        ----------
+        company_id : int
+            unique identifier for the company
+        project_id : int
+            unique identifier for the project
+        user_id : int
+            unique identifier for the user
+        role : str
+            role to be assigned to the user
+        """
+        headers = {"Procore-Company-Id": f"{company_id}"}
+        project_obj = {
+            "role": role,
+            "user_id": user_id,
+        }
+        body = {
+            "project_id": project_id,
+            "user_id": user_id,
+            "project_role": project_obj,
+        }
+
+        return self.post_request(
+            api_url=f"{self.endpoint}/project_roles",
+            additional_headers=headers,
+            json=body,
+            return_request_obj=return_request_obj,
+        )
+
     def find(self, company_id, project_id, user_id):
         """
         Finds a person's role based on their identifier
@@ -93,7 +119,7 @@ class Roles(Base):
             project id number
         user_id : int or str
             project id number or company name
-        
+
         Returns
         -------
         person : dict
