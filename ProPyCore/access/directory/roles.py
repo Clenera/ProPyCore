@@ -34,7 +34,9 @@ class Roles(Base):
 
         return roles
 
-    def get(self, company_id, project_id, page=1, per_page=100):
+    def get(
+        self, company_id, project_id, page=1, per_page=100, return_request_obj=False
+    ):
         """
         Gets all the available roles on a project
 
@@ -66,6 +68,7 @@ class Roles(Base):
                 api_url=f"{self.endpoint}/project_roles",
                 additional_headers=headers,
                 params=params,
+                return_request_obj=return_request_obj,
             )
             n_roles = len(roles_per_page)
 
