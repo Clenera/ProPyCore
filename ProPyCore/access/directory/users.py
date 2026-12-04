@@ -24,8 +24,8 @@ class Users(Base):
         company_id,
         project_id=None,
         per_page=1000,
-        email_address=None,
         return_request_obj=False,
+        email_address=None,
     ):
         """
         List all users at the company or project level.
