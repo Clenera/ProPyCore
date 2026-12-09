@@ -1,11 +1,27 @@
 from .base import Base
 
 from ..exceptions import NotFoundItemError
+from dataclasses import asdict, dataclass
+
+
+@dataclass
+class Question:
+    body: str
+
+
+@dataclass
+class RFIData:
+    subject: str
+    rfi_manager_id: int
+    question: Question
+    assignee_ids: list[int]
+
 
 class RFI(Base):
     """
     Access and working with RFIs in a given project
     """
+
     def __init__(self, access_token, server_url) -> None:
         super().__init__(access_token, server_url)
 
@@ -31,29 +47,56 @@ class RFI(Base):
         rfis : dict
             available rfi data
         """
-        headers = {
-            "Procore-Company-Id": f"{company_id}"
-        }
+        headers = {"Procore-Company-Id": f"{company_id}"}
         n_rfis = 1
         page = 1
         rfis = []
         while n_rfis > 0:
-            params = {
-                "page": page,
-                "per_page": per_page
-            }
+            params = {"page": page, "per_page": per_page}
 
             rfi_selection = self.get_request(
                 api_url=f"{self.endpoint}/{project_id}/rfis",
                 additional_headers=headers,
-                params=params
+                params=params,
             )
 
             n_rfis = len(rfi_selection)
             rfis += rfi_selection
-            page += 1 
+            page += 1
 
         return rfis
+
+    def create(
+        self,
+        company_id,
+        project_id,
+        rfi_data: RFIData,
+        return_request_obj=False,
+    ):
+        """
+        Creates a new RFI
+
+        Parameters
+        ----------
+        company_id : int
+            unique identifier for the company
+        project_id : int
+            unique identifier for the project
+        rfi_data : RFIData
+            data to create the RFI
+        """
+
+        headers = {"Procore-Company-Id": f"{company_id}"}
+        data = {"rfi": asdict(rfi_data)}
+
+        rfi_info = self.post_request(
+            api_url=f"{self.endpoint}/{project_id}/rfis",
+            additional_headers=headers,
+            json=data,
+            return_request_obj=return_request_obj,
+        )
+
+        return rfi_info
 
     def show(self, company_id, project_id, rfi_id):
         """
@@ -74,9 +117,7 @@ class RFI(Base):
             specific rfi information
         """
 
-        headers = {
-            "Procore-Company-Id": f"{company_id}"
-        }
+        headers = {"Procore-Company-Id": f"{company_id}"}
 
         rfi_info = self.get_request(
             api_url=f"{self.endpoint}/{project_id}/rfis/{rfi_id}",
@@ -111,9 +152,7 @@ class RFI(Base):
         for rfi in self.get(company_id=company_id, project_id=project_id):
             if rfi[key] == identifier:
                 rfi_info = self.show(
-                    company_id=company_id,
-                    project_id=project_id,
-                    rfi_id=rfi["id"]
+                    company_id=company_id, project_id=project_id, rfi_id=rfi["id"]
                 )
                 return rfi_info
 
