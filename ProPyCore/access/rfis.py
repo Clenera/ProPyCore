@@ -1,7 +1,7 @@
 from .base import Base
 
 from ..exceptions import NotFoundItemError
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 
 @dataclass
@@ -86,7 +86,7 @@ class RFI(Base):
         """
 
         headers = {"Procore-Company-Id": f"{company_id}"}
-        data = {"rfi": rfi_data.__dict__}
+        data = {"rfi": asdict(rfi_data)}
 
         rfi_info = self.post_request(
             api_url=f"{self.endpoint}/{project_id}/rfis",
