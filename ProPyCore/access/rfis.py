@@ -14,6 +14,7 @@ class RFIData:
     subject: str
     rfi_manager_id: int
     question: Question
+    assignee_ids: list[int]
 
 
 class RFI(Base):
